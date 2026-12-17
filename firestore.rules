@@ -13,8 +13,8 @@ service cloud.firestore {
         && request.resource.data.x in ['none','sparkle','bubbles','orbit','bolt','aura','hearts','leaves','snow','lights','gifts']
         && request.resource.data.t == request.time;
 
-      // 2단계(칠판 화면)에서 선생님 로그인을 붙이면 아래 UID를 선생님 것으로 바꿔요.
-      allow read, update, delete: if request.auth != null && request.auth.uid == "TEACHER_UID";
+      // 칠판 화면: 선생님 Google 계정만 읽기·수정·삭제 가능
+      allow read, update, delete: if request.auth != null && request.auth.uid == "8GFJ6hjqHngZIjpksQB5ZOLyVG22";
     }
 
     // 그 밖의 모든 경로는 막음
