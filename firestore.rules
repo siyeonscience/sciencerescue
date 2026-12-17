@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 과학 구조대 대원: 누구나 '추가'만 가능, 읽기·수정·삭제는 선생님 계정만
+    match /rescuers/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['g','b','e','h','s','x','t'])
+        && request.resource.data.g in ['observe','question','think','experiment','record','measure','eureka','salute']
+        && request.resource.data.b in ['sky','mint','yellow','orange','pink','purple','red','lime','white','brown']
+        && request.resource.data.e in ['round','sparkle','happy','focus']
+        && request.resource.data.h in ['none','helmet','cap','goggles','antenna','sprout','propeller','atom','headlamp','flask','gradcap','bow','magnet','santa','tree','antlers','snowman']
+        && request.resource.data.s in ['red','orange','yellow','green','blue','purple','black','white']
+        && request.resource.data.x in ['none','sparkle','bubbles','orbit','bolt','aura','hearts','leaves','snow','lights','gifts']
+        && request.resource.data.t == request.time;
+
+      // 2단계(칠판 화면)에서 선생님 로그인을 붙이면 아래 UID를 선생님 것으로 바꿔요.
+      allow read, update, delete: if request.auth != null && request.auth.uid == "TEACHER_UID";
+    }
+
+    // 그 밖의 모든 경로는 막음
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
