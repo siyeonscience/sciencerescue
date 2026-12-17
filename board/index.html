@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>과학이 사라진 세상</title>
-<meta name="description" content="전자칠판용 화면입니다. 태블릿에서 출동한 과학 구조대 대원들이 별빛이 반짝이는 디지털 가상 공간을 돌아다니고, 새 대원은 빛기둥과 함께 무작위 위치에 등장합니다.">
+<meta name="description" content="전자칠판용 화면입니다. 태블릿에서 출동한 과학 구조대 대원들이 별빛이 반짝이는 우주 같은 가상 공간 화면 전체를 떠다니고, 새 대원은 빛기둥과 함께 무작위 위치에 등장합니다.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/rescuer.css">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#2a1f63 0%,#120c33 55%,#06051a 100%);font-family:Jua,sans-serif;color:#26283b;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(ellipse at 30% 30%,#2c1f6b 0%,transparent 55%),radial-gradient(ellipse at 75% 75%,#123a6b 0%,transparent 55%),#080622;font-family:Jua,sans-serif;color:#26283b;user-select:none}
 #world{position:fixed;inset:0}
-#bg,#stars{position:absolute;inset:0;width:100%;height:100%}
+#stars{position:absolute;inset:0;width:100%;height:100%}
 .sh{position:absolute;left:10%;right:10%;bottom:-6%;height:16%;border-radius:50%;background:radial-gradient(closest-side,rgb(95 230 255/.55),rgb(95 230 255/0))}
 .w.new .sh{animation:shp 1.2s ease-out}
 @keyframes shp{0%{transform:scale(3);opacity:1}}
@@ -52,15 +52,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(ellips
 <body>
 <div id="world">
 <canvas id="stars"></canvas>
-<svg id="bg" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
-  <defs>
-    <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fe6ff" stop-opacity="0"/><stop offset="1" stop-color="#5fe6ff" stop-opacity=".55"/></linearGradient>
-    <linearGradient id="hz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5cff" stop-opacity="0"/><stop offset=".8" stop-color="#8a5cff" stop-opacity=".35"/><stop offset="1" stop-color="#5fe6ff" stop-opacity=".5"/></linearGradient>
-  </defs>
-  <rect x="0" y="330" width="1600" height="160" fill="url(#hz)"/>
-  <g id="grid" stroke="url(#fl)" stroke-width="2" fill="none"></g>
-  <line x1="0" y1="490" x2="1600" y2="490" stroke="#9ff3ff" stroke-width="3" opacity=".8"/>
-</svg>
+
 <div id="units"></div>
 </div>
 <div id="count">출동한 대원 <b id="n">0</b>명</div>
@@ -75,15 +67,10 @@ const units=$('units'),MAX=60,agents=new Map();
 const gName=g=>(GEST.find(x=>x[0]===g)||[,''])[1];
 const rnd=(a,b)=>a+Math.random()*(b-a);
 
-/* 디지털 바닥 격자 */
-{const g=$('grid');let h='';
- for(let i=-14;i<=14;i++)h+=`<line x1="${800+i*22}" y1="490" x2="${800+i*190}" y2="900"/>`;
- for(let k=0;k<8;k++)h+=`<line class="h" x1="0" x2="1600" y1="0" y2="0" style="animation-delay:${-k*3/8}s"/>`;
- g.innerHTML=h;}
 /* 반짝이는 별 */
 {const c=$('stars'),x=c.getContext('2d');let S=[];
  const size=()=>{c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;
-   S=Array.from({length:Math.round(innerWidth*innerHeight/5000)},()=>({x:Math.random(),y:Math.random()*.6,r:Math.random()*1.6+.4,p:Math.random()*6.3,v:Math.random()*2+.6,c:Math.random()<.2?'#9ff3ff':Math.random()<.2?'#ffe9a8':'#ffffff'}));};
+   S=Array.from({length:Math.round(innerWidth*innerHeight/5000)},()=>({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.4,p:Math.random()*6.3,v:Math.random()*2+.6,c:Math.random()<.2?'#9ff3ff':Math.random()<.2?'#ffe9a8':'#ffffff'}));};
  size();addEventListener('resize',size);
  const draw=t=>{x.clearRect(0,0,c.width,c.height);const d=devicePixelRatio;
    for(const s of S){const a=.35+.65*Math.abs(Math.sin(s.p+t/1000*s.v));x.globalAlpha=a;x.fillStyle=s.c;x.beginPath();x.arc(s.x*c.width,s.y*c.height,s.r*d*(s.r>1.6?1+.4*a:1),0,7);x.fill();
@@ -91,9 +78,9 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
    requestAnimationFrame(draw);};
  requestAnimationFrame(draw);}
 
-/* 걸어 다닐 수 있는 바닥: 화면 높이의 60%~95% */
-const area=()=>{const W=innerWidth,H=innerHeight;return {x0:W*.05,x1:W*.95,y0:H*.6,y1:H*.95,H};};
-const scaleAt=y=>{const a=area();return .7+.55*(y-a.y0)/(a.y1-a.y0);};
+/* 대원이 다닐 수 있는 곳: 화면 전체 (y는 발 위치) */
+const area=()=>{const W=innerWidth,H=innerHeight;return {x0:W*.05,x1:W*.95,y0:H*.22,y1:H*.97,H};};
+const scaleAt=()=>1;
 
 function place(a){
   const s=scaleAt(a.y),h=a.base*s;
@@ -110,7 +97,7 @@ function add(id,d,isNew){
   el.innerHTML=`<div class="pop"><div class="flip"><div class="fig"><div class="sh"></div></div></div></div>`;
   const fig=el.querySelector('.fig'),flip=el.querySelector('.flip');
   const plain={g:d.g,b:d.b,e:d.e,h:d.h,s:d.s,x:'none'};
-  const a={el,fig,flip,x:rnd(r.x0,r.x1),y:rnd(r.y0,r.y1),base:r.H*.17,sp:rnd(35,70),idle:rnd(0,2),born:Date.now()};
+  const a={el,fig,flip,x:rnd(r.x0,r.x1),y:rnd(r.y0,r.y1),base:r.H*.15,sp:rnd(35,70),idle:rnd(0,2),born:Date.now()};
   pick(a);
   if(isNew&&d.x&&d.x!=='none'){
     fig.insertAdjacentHTML('beforeend',drawRescuer(d)+drawRescuer(plain));
@@ -153,10 +140,7 @@ function tick(t){
   requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
-{const hs=[...document.querySelectorAll('#grid .h')];
- const mv=t=>{hs.forEach((l,k)=>{const f=((t/4000)+k/hs.length)%1,y=490+410*f*f;l.setAttribute('y1',y);l.setAttribute('y2',y);l.setAttribute('opacity',f);});requestAnimationFrame(mv);};
- requestAnimationFrame(mv);}
-addEventListener('resize',()=>{const r=area();for(const a of agents.values()){a.base=r.H*.17;a.x=Math.min(Math.max(a.x,r.x0),r.x1);a.y=Math.min(Math.max(a.y,r.y0),r.y1);pick(a);place(a);}});
+addEventListener('resize',()=>{const r=area();for(const a of agents.values()){a.base=r.H*.15;a.x=Math.min(Math.max(a.x,r.x0),r.x1);a.y=Math.min(Math.max(a.y,r.y0),r.y1);pick(a);place(a);}});
 
 /* 컨트롤: 마우스를 움직이거나 화면을 누르면 잠깐 보임 */
 let ht;const showCtl=()=>{$('ctl').classList.add('on');clearTimeout(ht);ht=setTimeout(()=>$('ctl').classList.remove('on'),2500);};
