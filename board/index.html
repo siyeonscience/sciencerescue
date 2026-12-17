@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>과학이 사라진 세상</title>
+<meta name="description" content="전자칠판용 화면입니다. 태블릿에서 출동한 과학 구조대 대원들이 과학이 사라진 회색 세상을 돌아다니고, 새 대원은 빛기둥과 함께 무작위 위치에 등장합니다.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/rescuer.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#8f93a8;font-family:Jua,sans-serif;color:#26283b;user-select:none}
+#world{position:fixed;inset:0}
+#bg{position:absolute;inset:0;width:100%;height:100%}
+#units{position:absolute;inset:0}
+.w{position:absolute;left:0;top:0;will-change:transform}
+.w .fig{position:relative;transform-origin:50% 100%}
+.w .fig svg{position:absolute;left:0;bottom:0;width:100%;height:auto;transition:opacity 1.2s}
+.w.walk .fig{animation:waddle .5s ease-in-out infinite alternate}
+@keyframes waddle{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.w .flip{transform-origin:50% 100%}
+.w.new .pop{animation:pop .9s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(0) translateY(-40%)}100%{transform:scale(1)}}
+.w.bye{transition:opacity 1s;opacity:0}
+.label{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);white-space:nowrap;background:#fff;border:3px solid #26283b;border-radius:99px;padding:.15em .7em;font-size:clamp(16px,1.6vw,30px);box-shadow:0 4px 0 rgb(0 0 0/.2);animation:lab 5.5s ease forwards}
+@keyframes lab{0%{opacity:0;transform:translate(-50%,10px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-10px)}}
+.beam{position:absolute;top:0;width:160px;margin-left:-80px;background:linear-gradient(rgb(255 250 200/0),rgb(255 246 170/.9) 70%,#fff);animation:beam 1.8s ease-out forwards;transform-origin:50% 100%;pointer-events:none;filter:blur(2px)}
+@keyframes beam{0%{transform:scaleX(0);opacity:0}20%{transform:scaleX(1);opacity:1}100%{transform:scaleX(.1);opacity:0}}
+.ring{position:absolute;border:6px solid #fff36b;border-radius:50%;width:40px;height:16px;margin:-8px 0 0 -20px;animation:ring 1.4s ease-out forwards;pointer-events:none}
+@keyframes ring{to{transform:scale(9);opacity:0}}
+.spark{position:absolute;width:22px;height:22px;margin:-11px;pointer-events:none;animation:spark 1.3s ease-out forwards}
+@keyframes spark{0%{transform:translate(0,0) scale(.3);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(180deg);opacity:0}}
+#count{position:fixed;left:1.5vw;bottom:1.5vw;background:rgb(255 255 255/.85);border:3px solid #26283b;border-radius:16px;padding:.3em .8em;font-size:clamp(16px,1.5vw,28px)}
+#count b{color:#e8434b;font-weight:400}
+#ctl{position:fixed;right:1vw;top:1vw;display:flex;gap:8px;opacity:0;transition:opacity .4s}
+#ctl.on{opacity:1}
+#ctl button,#gate button{font:inherit;font-size:18px;border:3px solid #26283b;border-radius:14px;background:#fff;padding:.4em 1em;cursor:pointer}
+#gate{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgb(40 42 60/.55);z-index:10}
+#gate.on{display:flex}
+#gate div{background:#fff;border-radius:24px;padding:28px 32px;max-width:560px;text-align:center;font-size:20px;line-height:1.5}
+#gate h1{margin:0 0 8px;font-weight:400;font-size:32px}
+#gate p{font-family:system-ui,sans-serif;font-size:16px;color:#4a4f6a}
+#gate code{user-select:all;background:#eef1fb;padding:4px 8px;border-radius:8px;word-break:break-all;font-size:15px}
+@media(prefers-reduced-motion:reduce){.w.walk .fig,.beam,.ring,.spark{animation:none}}
+</style>
+</head>
+<body>
+<div id="world">
+<svg id="bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8199"/><stop offset="1" stop-color="#c9c1b4"/></linearGradient>
+    <linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3a88f"/><stop offset="1" stop-color="#9c9078"/></linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <!-- 흐린 해 -->
+  <circle cx="1240" cy="150" r="70" fill="#d9d4c4" opacity=".55"/>
+  <!-- 구름 -->
+  <g fill="#9a9cb0" opacity=".85">
+    <path d="M150,170 q20,-50 80,-40 q30,-40 90,-10 q60,-10 60,40 q20,30 -20,40 h-200 q-40,-5 -10,-30z"/>
+    <path d="M1080,190 q20,-50 80,-40 q30,-40 90,-10 q60,-10 60,40 q20,30 -20,40 h-200 q-40,-5 -10,-30z"/>
+    <path d="M620,110 q15,-35 60,-28 q25,-30 70,-6 q45,-6 45,30 q15,22 -15,30 h-150 q-30,-4 -10,-26z" opacity=".7"/>
+  </g>
+  <!-- 먼 언덕 -->
+  <path d="M0,470 Q200,380 420,440 T860,430 T1300,410 T1600,440 V900 H0Z" fill="#8f9584"/>
+  <path d="M0,500 Q260,450 520,490 T1060,480 T1600,470 V900 H0Z" fill="#a39d86"/>
+  <!-- 멈춘 풍력 발전기 -->
+  <g transform="translate(1330,300)" stroke="#5b5d6e" stroke-width="6" stroke-linecap="round" fill="#c3c4cc">
+    <path d="M0,0 L-8,170 H8 Z" fill="#b7b8c2"/>
+    <path d="M0,0 L-14,-90 L6,-88 Z" transform="rotate(10)"/><path d="M0,0 L-14,-90 L6,-88 Z" transform="rotate(130)"/><path d="M0,0 L-14,-90 L6,-88 Z" transform="rotate(250)"/>
+    <circle r="10" fill="#8d8f9c"/>
+  </g>
+  <!-- 바닥 -->
+  <path d="M0,520 Q400,490 800,510 T1600,505 V900 H0Z" fill="url(#gr)"/>
+  <path d="M-20,900 Q500,640 760,560 Q980,500 1620,520" fill="none" stroke="#c7bca2" stroke-width="70" opacity=".6"/>
+  <!-- 꺼진 가로등 -->
+  <g transform="translate(170,300)" stroke="#3f4152" stroke-width="5" stroke-linejoin="round">
+    <path d="M0,260 V20 Q0,0 30,0 H60" fill="none" stroke-width="10"/>
+    <path d="M50,0 h40 l-6,24 h-28z" fill="#6b6e80"/>
+    <path d="M58,24 q12,30 24,0" fill="#d6d6d6"/><path d="M64,30 l6,8 l4,-6" fill="none" stroke-width="3"/>
+    <rect x="-18" y="255" width="36" height="12" rx="4" fill="#6b6e80"/>
+  </g>
+  <!-- 잎 없는 나무 -->
+  <g transform="translate(470,330)" stroke="#5a4a3f" stroke-linecap="round" fill="none">
+    <path d="M0,220 V60" stroke-width="20"/><path d="M0,120 L-50,60 M0,90 L40,30 M-30,85 L-60,70 M24,55 L50,50 M0,60 L-10,10" stroke-width="10"/>
+    <ellipse cx="0" cy="222" rx="40" ry="10" fill="#8f846d" stroke="none"/>
+  </g>
+  <!-- 쓰러진 로켓 -->
+  <g transform="translate(1050,640) rotate(-12)" stroke="#3f4152" stroke-width="5" stroke-linejoin="round">
+    <path d="M0,0 H150 Q210,0 230,30 Q210,60 150,60 H0 Z" fill="#c9b9a2"/>
+    <path d="M0,0 L-35,-25 V10 Z M0,60 L-35,85 V50 Z" fill="#8c7f6e"/>
+    <circle cx="140" cy="30" r="14" fill="#7d8199"/><path d="M60,8 l10,16 l-8,10 l12,20" fill="none" stroke-width="3"/>
+  </g>
+  <!-- 깨진 플라스크 -->
+  <g transform="translate(780,620)" stroke="#3f4152" stroke-width="5" stroke-linejoin="round">
+    <path d="M-12,0 h24 v28 l34,62 q6,12 -8,12 h-76 q-14,0 -8,-12 l34,-62 z" fill="#dfe3ea" fill-opacity=".7"/>
+    <path d="M6,40 l-10,18 l14,10 l-8,20" fill="none" stroke-width="3"/>
+  </g>
+  <!-- 넘어진 망원경 -->
+  <g transform="translate(300,720) rotate(18)" stroke="#3f4152" stroke-width="5" stroke-linejoin="round">
+    <rect x="0" y="0" width="150" height="34" rx="6" fill="#9b9fb3"/><rect x="150" y="-6" width="30" height="46" rx="6" fill="#7d8199"/>
+    <path d="M60,34 L20,110 M60,34 L100,110 M60,34 V112" stroke-width="6" fill="none"/>
+  </g>
+  <!-- 표지판 -->
+  <g transform="translate(1380,600)" stroke="#3f4152" stroke-width="5">
+    <path d="M0,0 V140" stroke-width="10"/><rect x="-110" y="-70" width="220" height="80" rx="10" fill="#c9a66b" transform="rotate(-4)"/>
+    <text x="0" y="-38" text-anchor="middle" font-family="Jua,sans-serif" font-size="26" fill="#3f4152" stroke="none" transform="rotate(-4)">과학이 사라진</text>
+    <text x="0" y="-6" text-anchor="middle" font-family="Jua,sans-serif" font-size="26" fill="#3f4152" stroke="none" transform="rotate(-4)">세상</text>
+  </g>
+</svg>
+<div id="units"></div>
+</div>
+<div id="count">출동한 대원 <b id="n">0</b>명</div>
+<div id="ctl"><button id="fs">전체 화면</button><button id="out" hidden>로그아웃</button></div>
+<div id="gate"><div id="gateBox"></div></div>
+
+<script type="module">
+import { drawRescuer, GEST } from "../js/rescuer.js";
+{
+const $=id=>document.getElementById(id);
+const units=$('units'),MAX=60,agents=new Map();
+const gName=g=>(GEST.find(x=>x[0]===g)||[,''])[1];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+/* 걸어 다닐 수 있는 땅: 화면 높이의 58%~94% */
+const area=()=>{const W=innerWidth,H=innerHeight;return {x0:W*.04,x1:W*.96,y0:H*.58,y1:H*.94,H};};
+const scaleAt=y=>{const a=area();return .7+.55*(y-a.y0)/(a.y1-a.y0);};
+
+function place(a){
+  const s=scaleAt(a.y),h=a.base*s;
+  a.el.style.transform=`translate(${a.x-h*.476}px,${a.y-h}px)`;
+  a.el.style.zIndex=Math.round(a.y);
+  a.fig.style.width=h*.952+'px';a.fig.style.height=h+'px';
+}
+function pick(a){const r=area();a.tx=rnd(r.x0,r.x1);a.ty=rnd(r.y0,r.y1);}
+
+function add(id,d,isNew){
+  if(agents.has(id))return;
+  const r=area();
+  const el=document.createElement('div');el.className='w'+(isNew?' new':'');
+  el.innerHTML=`<div class="pop"><div class="flip"><div class="fig"></div></div></div>`;
+  const fig=el.querySelector('.fig'),flip=el.querySelector('.flip');
+  const plain={g:d.g,b:d.b,e:d.e,h:d.h,s:d.s,x:'none'};
+  const a={el,fig,flip,x:rnd(r.x0,r.x1),y:rnd(r.y0,r.y1),base:r.H*.17,sp:rnd(35,70),idle:rnd(0,2),born:Date.now()};
+  pick(a);
+  if(isNew&&d.x&&d.x!=='none'){
+    fig.innerHTML=drawRescuer(d)+drawRescuer(plain);
+    const [fx,pl]=fig.querySelectorAll('svg');pl.style.opacity=0;
+    a.idle=5.5; // 등장 후 잠시 제자리에서 효과 보여주기
+    setTimeout(()=>{fx.style.opacity=0;pl.style.opacity=1;setTimeout(()=>fx.remove(),1300);},5000);
+  }else{fig.innerHTML=drawRescuer(plain);if(isNew)a.idle=5.5;}
+  units.appendChild(el);agents.set(id,a);place(a);
+  if(isNew){
+    const lab=document.createElement('div');lab.className='label';lab.textContent=gName(d.g)+' 대원 출동!';
+    el.querySelector('.pop').appendChild(lab);setTimeout(()=>lab.remove(),5600);
+    burst(a);
+  }
+  while(agents.size>MAX){const [k,o]=agents.entries().next().value;agents.delete(k);o.el.classList.add('bye');setTimeout(()=>o.el.remove(),1000);}
+  $('n').textContent=total;
+}
+function burst(a){
+  const h=a.base*scaleAt(a.y);
+  const beam=document.createElement('div');beam.className='beam';beam.style.left=a.x+'px';beam.style.height=a.y+'px';beam.style.width=h*1.1+'px';beam.style.marginLeft=-h*.55+'px';
+  const ring=document.createElement('div');ring.className='ring';ring.style.left=a.x+'px';ring.style.top=a.y+'px';
+  const parts=[beam,ring];
+  const C=['#fff36b','#ff8fb5','#7cc8ff','#a8e06a','#ffffff'];
+  for(let i=0;i<14;i++){const sp=document.createElement('div');sp.className='spark';const ang=i/14*Math.PI*2,dist=rnd(.8,1.5)*h;
+    sp.style.left=a.x+'px';sp.style.top=(a.y-h*.5)+'px';sp.style.setProperty('--dx',Math.cos(ang)*dist+'px');sp.style.setProperty('--dy',Math.sin(ang)*dist+'px');sp.style.animationDelay=rnd(.2,.5)+'s';
+    sp.innerHTML=`<svg viewBox="-10 -10 20 20"><path d="M0,-10 Q0,0 10,0 Q0,0 0,10 Q0,0 -10,0 Q0,0 0,-10Z" fill="${C[i%5]}" stroke="#26283b" stroke-width="1.2"/></svg>`;parts.push(sp);}
+  parts.forEach(p=>{p.style.zIndex=99999;units.appendChild(p);setTimeout(()=>p.remove(),2200);});
+}
+
+let last=performance.now();
+function tick(t){
+  const dt=Math.min(.05,(t-last)/1000);last=t;
+  for(const a of agents.values()){
+    if(a.idle>0){a.idle-=dt;a.el.classList.remove('walk');continue;}
+    const dx=a.tx-a.x,dy=a.ty-a.y,dist=Math.hypot(dx,dy),s=scaleAt(a.y);
+    if(dist<4){pick(a);if(Math.random()<.5)a.idle=rnd(1,4);continue;}
+    const step=a.sp*s*dt;a.x+=dx/dist*Math.min(step,dist);a.y+=dy/dist*Math.min(step,dist);
+    a.flip.style.transform=dx<0?'scaleX(-1)':'';
+    a.el.classList.add('walk');place(a);
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+addEventListener('resize',()=>{const r=area();for(const a of agents.values()){a.base=r.H*.17;a.x=Math.min(Math.max(a.x,r.x0),r.x1);a.y=Math.min(Math.max(a.y,r.y0),r.y1);pick(a);place(a);}});
+
+/* 컨트롤: 마우스를 움직이거나 화면을 누르면 잠깐 보임 */
+let ht;const showCtl=()=>{$('ctl').classList.add('on');clearTimeout(ht);ht=setTimeout(()=>$('ctl').classList.remove('on'),2500);};
+addEventListener('pointermove',showCtl);addEventListener('pointerdown',showCtl);
+$('fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{});};
+
+let total=0;
+function gate(html){$('gateBox').innerHTML=html;$('gate').classList.toggle('on',!!html);}
+
+/* 미리보기: 주소 끝에 ?demo 를 붙이면 Firebase 없이 가짜 대원이 나와요 */
+if(new URLSearchParams(location.search).has('demo')){
+  const pickOne=l=>l[Math.floor(Math.random()*l.length)];
+  const G=['observe','question','think','experiment','record','measure','eureka','salute'],B=['sky','mint','yellow','orange','pink','purple','red','lime','white','brown'],E=['round','sparkle','happy','focus'],
+   Hh=['none','helmet','cap','goggles','antenna','sprout','propeller','atom','headlamp','flask','gradcap','bow','magnet','santa','tree','antlers','snowman'],S=['red','orange','yellow','green','blue','purple','black','white'],X=['none','sparkle','bubbles','orbit','bolt','aura','hearts','leaves','snow','lights','gifts'];
+  const mk=()=>({g:pickOne(G),b:pickOne(B),e:pickOne(E),h:pickOne(Hh),s:pickOne(S),x:pickOne(X)});
+  for(let i=0;i<8;i++){total++;add('d'+i,mk(),false);}
+  let k=100;setInterval(()=>{total++;add('d'+(k++),mk(),true);},6000);
+}else{
+  start().catch(e=>{console.error(e);gate('<h1>연결하지 못했어요</h1><p>인터넷 연결을 확인하고 새로고침해 주세요.</p>');});
+}
+
+async function start(){
+  const V='13.4.0',base=`https://www.gstatic.com/firebasejs/${V}/`;
+  const [{initializeApp},{getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut},{getFirestore,collection,query,orderBy,limitToLast,onSnapshot}]=await Promise.all([
+    import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+  const {firebaseConfig}=await import('../js/firebase-config.js');
+  const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+  let unsub=null;
+  $('out').onclick=()=>signOut(auth);
+  onAuthStateChanged(auth,user=>{
+    unsub?.();unsub=null;
+    if(!user){
+      $('out').hidden=true;
+      gate('<h1>과학이 사라진 세상</h1><p>선생님 계정으로 로그인하면 대원들이 나타나요.</p><button id="login">Google로 로그인</button>');
+      $('login').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>{console.error(e);$('gateBox').querySelector('p').textContent='로그인하지 못했어요: '+(e.code||e.message);});
+      return;
+    }
+    $('out').hidden=false;gate('');
+    let first=true;
+    unsub=onSnapshot(query(collection(db,'rescuers'),orderBy('t'),limitToLast(MAX)),snap=>{
+      if(first)total=snap.size;
+      snap.docChanges().forEach(c=>{if(c.type==='added'){if(!first)total++;add(c.doc.id,c.doc.data(),!first);}});
+      first=false;$('n').textContent=total;
+    },err=>{
+      console.error(err);
+      const box=document.createElement('div');
+      box.innerHTML='<h1>아직 볼 수 있는 권한이 없어요</h1><p>Firestore 규칙의 TEACHER_UID 자리에 아래 값을 넣고 게시한 뒤 새로고침해 주세요.</p><code></code><p><button id="o2">다른 계정으로 로그인</button></p>';
+      box.querySelector('code').textContent=user.uid;
+      gate(box.innerHTML);$('o2').onclick=()=>signOut(auth);
+    });
+  });
+}
+}
+</script>
+</body>
+</html>

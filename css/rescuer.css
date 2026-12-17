@@ -1,0 +1,29 @@
+/* 과학 구조대 대원 공용 애니메이션 (태블릿·칠판 공용) */
+.rc .bob{animation:bob 2.2s ease-in-out infinite;transform-origin:100px 200px}
+@keyframes bob{50%{transform:translateY(-4px) scale(1.01,.99)}}
+.rc .wig{animation:wig 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes wig{50%{transform:rotate(-8deg)}}
+.rc .blink{animation:blink 1.4s steps(1) infinite}
+.rc .blink:nth-child(2){animation-delay:.25s}.rc .blink:nth-child(3){animation-delay:.5s}
+@keyframes blink{50%{opacity:.15}}
+.rc .rise{animation:rise 1.8s ease-in infinite}.rc .rise:nth-child(2){animation-delay:.6s}.rc .rise:nth-child(3){animation-delay:1.2s}
+@keyframes rise{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-26px);opacity:0}}
+.rc .glow{animation:glow 1.2s ease-in-out infinite}
+@keyframes glow{50%{opacity:.35}}
+.rc .spin{animation:spin .35s linear infinite alternate;transform-origin:100px 28px}
+@keyframes spin{to{transform:scaleX(-1)}}
+.rc .turn{animation:turn 4s linear infinite;transform-origin:100px 28px}
+@keyframes turn{to{transform:rotate(360deg)}}
+.rc .tw{animation:tw 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes tw{50%{transform:scale(.4) rotate(45deg);opacity:.4}}
+.rc .flash{animation:flash 1.5s steps(1) infinite}
+@keyframes flash{0%,60%{opacity:1}30%,90%{opacity:0}}
+.rc .pulse{animation:pulse 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{transform:scale(1.06);opacity:.5}}
+.rc .fall{animation:fall 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes fall{0%{transform:translate(0,-8px) rotate(0);opacity:0}20%{opacity:1}100%{transform:translate(10px,40px) rotate(160deg);opacity:0}}
+.rc .snow{animation:snow 3.2s linear infinite}
+@keyframes snow{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(8px,110px);opacity:0}}
+.rc .hop{animation:hop 1.4s ease-in-out infinite}
+@keyframes hop{50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.rc *{animation:none!important}}
